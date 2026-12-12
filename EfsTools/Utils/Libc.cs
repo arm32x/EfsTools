@@ -10,9 +10,15 @@ namespace EfsTools.Utils
         public const int O_RDWR = 2;
 
         [LibraryImport("libc", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
-        public static partial int open(string path, int flags);
+        public static unsafe partial int open(string path, int flags);
 
         [LibraryImport("libc", SetLastError = true)]
-        public static partial int close(int fd);
+        public static unsafe partial int close(int fd);
+
+        [LibraryImport("libc", SetLastError = true)]
+        public static unsafe partial nint read(int fd, byte* buf, nuint count);
+
+        [LibraryImport("libc", SetLastError = true)]
+        public static unsafe partial nint write(int fd, byte* buf, nuint count);
     }
 }

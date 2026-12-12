@@ -7,12 +7,13 @@ namespace EfsTools.Qualcomm
     internal class HdlcSerial : IDisposable
     {
         private readonly DevDiagPort _port;
+        private readonly Logger _logger;
 
         private readonly byte[] _readBuffer = new byte[1048576];
 
         private readonly bool _sendControlChar;
 
-        public HdlcSerial(string port, int baudrate, int timeout, bool sendControlChar)
+        public HdlcSerial(string port, int baudrate, int timeout, bool sendControlChar, Logger logger)
         {
             // /dev/diag protocol is different than normal serial, and I don't want to support both
             if (port != "/dev/diag")
@@ -20,7 +21,8 @@ namespace EfsTools.Qualcomm
                 throw new ArgumentException("Port not supported", paramName: nameof(port));
             }
 
-            _port = new DevDiagPort();
+            _port = new DevDiagPort(logger);
+            _logger = logger;
             _sendControlChar = sendControlChar;
         }
 

@@ -11,11 +11,14 @@ namespace EfsTools.Qualcomm
         private const int DiagIoctlRemoteDev = 32;
         private const int MemoryDeviceMode = 2;
 
+        private readonly Logger _logger;
+
         private int _fd = -1;
         private bool _useMdm = false;
 
-        public DevDiagPort()
+        public DevDiagPort(Logger logger)
         {
+            _logger = logger;
         }
 
         public string PortName => "/dev/diag";

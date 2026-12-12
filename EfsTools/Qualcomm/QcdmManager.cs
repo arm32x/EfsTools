@@ -45,7 +45,7 @@ namespace EfsTools.Qualcomm
             _logger = logger;
             _ignoreUnsupportedCommands = ignoreUnsupportedCommands;
             var realPort = GetSerialPort(port, baudrate, sendControlChar, ignoreUnsupportedCommands, logger);
-            _port = new HdlcSerial(realPort, baudrate, timeout, sendControlChar);
+            _port = new HdlcSerial(realPort, baudrate, timeout, sendControlChar, logger);
             Gsm = new QcdmGsmManager(this);
             CallManager = new QcdmCallManager(this);
             Efs = new QcdmEfsManager(this);

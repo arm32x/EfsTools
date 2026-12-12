@@ -15,7 +15,7 @@ namespace EfsTools.Qualcomm
         {
         }
 
-        public bool IsOpen => _fd < 0;
+        public bool IsOpen => _fd >= 0;
         public string PortName => "/dev/diag";
 
         public void Open()

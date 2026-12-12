@@ -6,7 +6,7 @@ namespace EfsTools.Qualcomm
 {
     internal class HdlcSerial : IDisposable
     {
-        private readonly SerialPortStream _port;
+        private readonly DevDiagPort _port;
 
         private readonly byte[] _readBuffer = new byte[1048576];
 
@@ -20,11 +20,7 @@ namespace EfsTools.Qualcomm
                 throw new ArgumentException("Port not supported", paramName: nameof(port));
             }
 
-            _port = new SerialPortStream(port, baudrate)
-            {
-                ReadTimeout = timeout,
-                ReadBufferSize = _readBuffer.Length
-            };
+            _port = new DevDiagPort();
             _sendControlChar = sendControlChar;
         }
 

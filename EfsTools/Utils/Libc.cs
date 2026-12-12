@@ -1,0 +1,18 @@
+using System;
+using System.Runtime.InteropServices;
+
+namespace EfsTools.Utils
+{
+    internal static partial class Libc
+    {
+        public const int O_RDONLY = 0;
+        public const int O_WRONLY = 1;
+        public const int O_RDWR = 2;
+
+        [LibraryImport("libc", StringMarshalling = StringMarshalling.Utf8, SetLastError = true)]
+        public static partial int open(string path, int flags);
+
+        [LibraryImport("libc", SetLastError = true)]
+        public static partial int close(int fd);
+    }
+}

@@ -780,7 +780,7 @@ namespace EfsTools.Qualcomm
             }
 
             // HdlcSerial will throw an exception later
-            logger.LogWarning("Port {} not supported", port);
+            logger.LogWarning("Port {0} not supported", port);
             logger.LogWarning("This version of EfsTools only supports /dev/diag");
             return port;
         }

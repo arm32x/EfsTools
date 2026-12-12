@@ -17,7 +17,7 @@ namespace EfsTools.Qualcomm
             // /dev/diag protocol is different than normal serial, and I don't want to support both
             if (port != "/dev/diag")
             {
-                throw new ArgumentException("Only /dev/diag is supported", paramName: nameof(port));
+                throw new ArgumentException("Port not supported", paramName: nameof(port));
             }
 
             _port = new SerialPortStream(port, baudrate)

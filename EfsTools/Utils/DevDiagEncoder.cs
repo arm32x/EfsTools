@@ -4,6 +4,14 @@ using System.Text;
 
 namespace EfsTools.Utils
 {
+    internal class DevDiagEncoderException : Exception
+    {
+        public DevDiagEncoderException(string message)
+            : base(message)
+        {
+        }
+    }
+
     // https://github.com/P1sec/QCSuper/blob/master/docs/The%20Diag%20protocol.md
     internal static class DevDiagEncoder
     {
@@ -36,13 +44,15 @@ namespace EfsTools.Utils
             int dataType = reader.ReadInt32();
             if (dataType != UserSpaceDataType)
             {
-                // Apparently this is how some other programs handle this?
-                // https://www.mobileinsight.net/diag-revealer.html
-                return Array.Empty<byte>();
+                throw new DevDiagEncoderException($"Got data_type {dataType}, expected {UserSpaceDataType} (USER_SPACE_DATA_TYPE)");
             }
             if (useMdm)
             {
-                reader.ReadInt32(); // Device type, ignore
+                int deviceType = reader.ReadInt32();
+                if (deviceType != -1)
+                {
+                    throw new DevDiagEncoderException($"Got device_type {deviceType}, expected -1");
+                }
             }
 
             int bufferCount = reader.ReadInt32();

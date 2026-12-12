@@ -774,13 +774,15 @@ namespace EfsTools.Qualcomm
 
         private static string GetSerialPort(string port, int baudrate, bool hdlcSendControlChar, bool ignoreUnsupportedCommands, Logger logger)
         {
-            if (!string.IsNullOrEmpty(port) && port.ToLowerInvariant() != "auto" && port != "/dev/diag")
+            if (string.IsNullOrEmpty(port) || port.ToLowerInvariant() == "auto" || port == "/dev/diag")
             {
-                logger.LogWarning("Cannot use port {}, only /dev/diag is supported");
-                logger.LogWarning("Using /dev/diag instead");
+                return "/dev/diag";
             }
 
-            return "/dev/diag";
+            // HdlcSerial will throw an exception later
+            logger.LogWarning("Port {} not supported", port);
+            logger.LogWarning("This version of EfsTools only supports /dev/diag");
+            return port;
         }
     }
 }

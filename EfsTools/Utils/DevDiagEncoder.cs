@@ -38,7 +38,7 @@ namespace EfsTools.Utils
         {
             using var buffer = new MemoryStream();
 
-            using var stream = new MemoryStream(data);
+            using var stream = new MemoryStream(data, 0, size);
             using var reader = new BinaryReader(stream, Encoding.UTF8, false);
 
             int dataType = reader.ReadInt32();

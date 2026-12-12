@@ -51,8 +51,9 @@ namespace EfsTools.Qualcomm
 
         public void Write(byte[] data)
         {
-            var encoded = HdlcEncoder.Encode(data, _sendControlChar);
-            WriteRaw(encoded);
+            var encodedInner = HdlcEncoder.Encode(data, _sendControlChar);
+            var encodedOuter = DevDiagEncoder.EncodeRequest(encodedInner, _port.UseMdm);
+            WriteRaw(encodedOuter);
         }
 
         private int ReadRaw(byte[] buffer)
@@ -63,8 +64,9 @@ namespace EfsTools.Qualcomm
         public byte[] Read()
         {
             var read = ReadRaw(_readBuffer);
-            var decoded = HdlcEncoder.Decode(_readBuffer, read);
-            return decoded;
+            var decodedOuter = DevDiagEncoder.DecodeResponse(_readBuffer, read, _port.UseMdm);
+            var decodedInner = HdlcEncoder.Decode(decodedOuter, decodedOuter.Length);
+            return decodedInner;
         }
     }
 }

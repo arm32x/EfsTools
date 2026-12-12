@@ -12,13 +12,16 @@ namespace EfsTools.Qualcomm
         private const int MemoryDeviceMode = 2;
 
         private int _fd = -1;
+        private bool _useMdm = false;
 
         public DevDiagPort()
         {
         }
 
-        public bool IsOpen => _fd >= 0;
         public string PortName => "/dev/diag";
+
+        public bool IsOpen => _fd >= 0;
+        public bool UseMdm => _useMdm;
 
         public void Open()
         {
@@ -27,17 +30,27 @@ namespace EfsTools.Qualcomm
 
             // Send the magic ioctls to enable the diag interface
             // https://github.com/P1sec/QCSuper/blob/master/docs/The%20Diag%20protocol.md
-            int result = Libc.ioctl(_fd, DiagIoctlSwitchLogging, (nint)MemoryDeviceMode);
-            if (result < 0)
+            int result1 = Libc.ioctl(_fd, DiagIoctlSwitchLogging, (nint)MemoryDeviceMode);
+            if (result1 < 0)
             {
                 // First method failed, try the second
                 unsafe
                 {
                     int* modeParam = stackalloc int[] { MemoryDeviceMode, -1, 0 };
-                    result = Libc.ioctl(_fd, DiagIoctlSwitchLogging, (nint)modeParam);
+                    result1 = Libc.ioctl(_fd, DiagIoctlSwitchLogging, (nint)modeParam);
                 }
             }
-            if (result < 0) throw new Win32Exception(Marshal.GetLastPInvokeError());
+            if (result1 < 0) throw new Win32Exception(Marshal.GetLastPInvokeError());
+
+            // Call ioctl to get whether we should read the MDM field
+            int useMdm = 0;
+            int result2;
+            unsafe
+            {
+                result2 = Libc.ioctl(_fd, DiagIoctlRemoteDev, (nint)(&useMdm));
+            }
+            if (result2 < 0) throw new Win32Exception(Marshal.GetLastPInvokeError());
+            _useMdm = Convert.ToBoolean(useMdm);
         }
 
         public void Close()
@@ -46,6 +59,7 @@ namespace EfsTools.Qualcomm
             if (result < 0) throw new Win32Exception(Marshal.GetLastPInvokeError());
 
             _fd = -1;
+            _useMdm = false;
         }
 
         public void Dispose()

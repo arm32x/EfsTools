@@ -625,7 +625,7 @@ namespace EfsTools.Qualcomm
 
         private void LogDebug(string message)
         {
-            Debug.WriteLine(message);
+            _logger.LogDebug(message);
         }
 
         private void LogCommandRequestDebug(QcdmCommand command, byte[] data)
@@ -656,7 +656,7 @@ namespace EfsTools.Qualcomm
                 throw new QcdmManagerException(Strings.QcdmSerialPortIsNotOpen);
             }
 
-            var logCommands = false; //Debugger.IsAttached;
+            var logCommands = true; //Debugger.IsAttached;
             var data = request.GetData();
             if (logCommands)
             {

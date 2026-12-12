@@ -14,6 +14,12 @@ namespace EfsTools.Qualcomm
 
         public HdlcSerial(string port, int baudrate, int timeout, bool sendControlChar)
         {
+            // /dev/diag protocol is different than normal serial, and I don't want to support both
+            if (port != "/dev/diag")
+            {
+                throw new ArgumentException("Only /dev/diag is supported", paramName: nameof(port));
+            }
+
             _port = new SerialPortStream(port, baudrate)
             {
                 ReadTimeout = timeout,

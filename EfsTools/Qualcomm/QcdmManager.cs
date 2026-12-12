@@ -774,33 +774,13 @@ namespace EfsTools.Qualcomm
 
         private static string GetSerialPort(string port, int baudrate, bool hdlcSendControlChar, bool ignoreUnsupportedCommands, Logger logger)
         {
-            try
+            if (!string.IsNullOrEmpty(port) && port.ToLowerInvariant() != "auto" && port != "/dev/diag")
             {
-                if (string.IsNullOrEmpty(port) || port.ToLowerInvariant() == "auto")
-                {
-                    return DetectSerialPort(baudrate, hdlcSendControlChar, ignoreUnsupportedCommands, logger);
-                }
-
-                return port;
-            }
-            catch
-            {
-                return port;
-            }
-        }
-
-        private static string DetectSerialPort(int baudrate, bool hdlcSendControlChar, bool ignoreUnsupportedCommands, Logger logger)
-        {
-            var ports = SerialPortStream.GetPortNames();
-            foreach (var port in ports)
-            {
-                if (QualcommSerialPortUtils.IsQualcommPort(port, baudrate, hdlcSendControlChar, ignoreUnsupportedCommands, logger))
-                {
-                    return port;
-                }
+                logger.LogWarning("Cannot use port {}, only /dev/diag is supported");
+                logger.LogWarning("Using /dev/diag instead");
             }
 
-            return ports.FirstOrDefault();
+            return "/dev/diag";
         }
     }
 }

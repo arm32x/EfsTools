@@ -7,9 +7,11 @@ namespace EfsTools.Qualcomm
 {
     internal class DevDiagPort : IDisposable
     {
-        private const int Closed = -1;
+        private const int DiagIoctlSwitchLogging = 7;
+        private const int DiagIoctlRemoteDev = 32;
+        private const int MemoryDeviceMode = 2;
 
-        private int _fd = Closed;
+        private int _fd = -1;
 
         public DevDiagPort()
         {
@@ -23,7 +25,19 @@ namespace EfsTools.Qualcomm
             _fd = Libc.open(PortName, Libc.O_RDWR);
             if (_fd < 0) throw new Win32Exception(Marshal.GetLastPInvokeError());
 
-            // TODO: Call ioctl
+            // Send the magic ioctls to enable the diag interface
+            // https://github.com/P1sec/QCSuper/blob/master/docs/The%20Diag%20protocol.md
+            int result = Libc.ioctl(_fd, DiagIoctlSwitchLogging, (nint)MemoryDeviceMode);
+            if (result < 0)
+            {
+                // First method failed, try the second
+                unsafe
+                {
+                    int* modeParam = stackalloc int[] { MemoryDeviceMode, -1, 0 };
+                    result = Libc.ioctl(_fd, DiagIoctlSwitchLogging, (nint)modeParam);
+                }
+            }
+            if (result < 0) throw new Win32Exception(Marshal.GetLastPInvokeError());
         }
 
         public void Close()
@@ -31,7 +45,7 @@ namespace EfsTools.Qualcomm
             int result = Libc.close(_fd);
             if (result < 0) throw new Win32Exception(Marshal.GetLastPInvokeError());
 
-            _fd = Closed;
+            _fd = -1;
         }
 
         public void Dispose()

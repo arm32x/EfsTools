@@ -20,5 +20,10 @@ namespace EfsTools.Utils
 
         [LibraryImport("libc", SetLastError = true)]
         public static unsafe partial nint write(int fd, byte* buf, nuint count);
+
+        // ioctl is a variadic function, so whether this works or explodes depends on the system ABI
+        // This particular version works for aarch64 on Android
+        [LibraryImport("libc", SetLastError = true)]
+        public static unsafe partial int ioctl(int fd, int request, nint arg);
     }
 }

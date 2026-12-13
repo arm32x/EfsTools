@@ -255,8 +255,8 @@ namespace EfsTools.Mbn
 
         private static void SaveToFile(string fileName, byte[] content, string outputDirectory)
         {
-            var filePath = fileName.Replace("/", "\\");
-            var path = filePath.StartsWith("\\") ? $"{outputDirectory}{filePath}" : $"{outputDirectory}\\{filePath}";
+            var filePath = fileName.Replace('/', Path.DirectorySeparatorChar);
+            var path = filePath.StartsWith(Path.DirectorySeparatorChar) ? $"{outputDirectory}{filePath}" : $"{outputDirectory}{Path.DirectorySeparatorChar}{filePath}";
             var dir = Path.GetDirectoryName(path);
             if (dir != null)
             {

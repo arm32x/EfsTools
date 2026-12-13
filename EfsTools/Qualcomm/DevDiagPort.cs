@@ -153,7 +153,7 @@ namespace EfsTools.Qualcomm
             }
             if (nread < 0) throw new Win32Exception(Marshal.GetLastPInvokeError());
 
-            _logger.LogDebug("<< Read: {0} ({1} bytes)", Convert.ToHexString(buffer.AsSpan<byte>(offset, (int)nread)), nread);
+            // _logger.LogDebug("<< Read: {0} ({1} bytes)", Convert.ToHexString(buffer.AsSpan<byte>(offset, (int)nread)), nread);
 
             return (int)nread;
         }
@@ -175,7 +175,7 @@ namespace EfsTools.Qualcomm
             }
             if (nwritten < 0) throw new Win32Exception(Marshal.GetLastPInvokeError());
 
-            _logger.LogDebug(">> Write: {0} ({1} of {2} bytes)", Convert.ToHexString(buffer.AsSpan<byte>(offset, count)), nwritten, count);
+            // _logger.LogDebug(">> Write: {0} ({1} of {2} bytes)", Convert.ToHexString(buffer.AsSpan<byte>(offset, count)), nwritten, count);
 
             return (int)nwritten;
         }

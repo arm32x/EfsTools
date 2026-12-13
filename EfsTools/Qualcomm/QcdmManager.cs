@@ -656,7 +656,7 @@ namespace EfsTools.Qualcomm
                 throw new QcdmManagerException(Strings.QcdmSerialPortIsNotOpen);
             }
 
-            var logCommands = true; //Debugger.IsAttached;
+            var logCommands = false; //Debugger.IsAttached;
             var data = request.GetData();
             if (logCommands)
             {

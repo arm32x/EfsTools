@@ -30,10 +30,10 @@ namespace EfsTools
 
         public void LogDebug(string format, params object[] args)
         {
-            var oldColor = Console.ForegroundColor;
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine(format, args);
-            Console.ForegroundColor = oldColor;
+            // var oldColor = Console.ForegroundColor;
+            // Console.ForegroundColor = ConsoleColor.Blue;
+            // Console.WriteLine(format, args);
+            // Console.ForegroundColor = oldColor;
         }
     }
 }

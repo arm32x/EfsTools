@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using EfsTools.Utils;
 using RJCP.IO.Ports;
 
@@ -70,17 +71,28 @@ namespace EfsTools.Qualcomm
             while (true)
             {
                 var read = ReadRaw(_readBuffer);
-                var (dataType, data) = DevDiagEncoder.DecodeResponse(_readBuffer, read, _port.IsRemoteDevice);
+                var (dataType, packets) = DevDiagEncoder.DecodeResponse(_readBuffer, read);
 
-                if (dataType == DevDiagEncoder.UserSpaceDataType)
-                {
-                    decodedOuter = data;
-                    break;
-                }
-                else
+                if (dataType != DevDiagEncoder.UserSpaceDataType)
                 {
                     _logger.LogDebug("Got data type 0x{0:X}, waiting for USER_SPACE_DATA_TYPE", dataType);
+                    continue;
                 }
+
+                // Probably not the best way to find the right response, but it's what qcom-efs-browser does
+                var packet = packets.FirstOrDefault(p =>
+                {
+                    bool packetIsFromRemoteDevice = p.RemoteToken != 0;
+                    return packetIsFromRemoteDevice == _port.IsRemoteDevice;
+                });
+                if (packet == null)
+                {
+                    _logger.LogDebug("Got packets, but none were from the expected device", dataType);
+                    continue;
+                }
+
+                decodedOuter = packet.Data;
+                break;
             }
 
             var decodedInner = HdlcEncoder.Decode(decodedOuter, decodedOuter.Length);

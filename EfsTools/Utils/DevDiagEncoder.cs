@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
@@ -19,14 +20,14 @@ namespace EfsTools.Utils
 
         private const int MdmDeviceType = -1;
 
-        public static byte[] EncodeRequest(byte[] data, bool useMdm)
+        public static byte[] EncodeRequest(byte[] data, bool isRemoteDevice)
         {
             using var buffer = new MemoryStream(data.Length + 8);
 
             using (var writer = new BinaryWriter(buffer, Encoding.UTF8, false))
             {
                 writer.Write(UserSpaceDataType);
-                if (useMdm)
+                if (isRemoteDevice)
                 {
                     writer.Write(MdmDeviceType);
                 }
@@ -37,9 +38,9 @@ namespace EfsTools.Utils
             return buffer.ToArray();
         }
 
-        public static (int DataType, byte[]? Data) DecodeResponse(byte[] data, int size, bool useMdm)
+        public static (int DataType, List<Packet> Packets) DecodeResponse(byte[] data, int size)
         {
-            using var buffer = new MemoryStream();
+            List<Packet> packets = new();
 
             using var stream = new MemoryStream(data, 0, size);
             using var reader = new BinaryReader(stream, Encoding.UTF8, false);
@@ -51,23 +52,24 @@ namespace EfsTools.Utils
                 return (dataType, null);
             }
 
-            if (useMdm)
-            {
-                int deviceType = reader.ReadInt32();
-                if (deviceType != -1)
-                {
-                    throw new DevDiagEncoderException($"Got device_type {deviceType}, expected -1");
-                }
-            }
-
             int bufferCount = reader.ReadInt32();
             for (int i = 0; i < bufferCount; i++)
             {
-                int bufferSize = reader.ReadInt32();
-                buffer.Write(reader.ReadBytes(bufferSize));
+                // If a remote token is present, it is always negative and is placed before the data size
+                int packetSize = reader.ReadInt32();
+                int remoteToken = 0;
+                if (packetSize < 0)
+                {
+                    remoteToken = packetSize;
+                    packetSize = reader.ReadInt32();
+                }
+                byte[] packetData = reader.ReadBytes(packetSize);
+                packets.Add(new(remoteToken, packetData));
             }
 
-            return (dataType, buffer.ToArray());
+            return (dataType, packets);
         }
+
+        public record Packet(int RemoteToken, byte[] Data);
     }
 }

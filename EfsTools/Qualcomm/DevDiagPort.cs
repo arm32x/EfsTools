@@ -110,19 +110,11 @@ namespace EfsTools.Qualcomm
                 _logger.LogDebug("DIAG_IOCTL_QUERY_CON_ALL failed with error {0}, using default mask", Marshal.GetLastPInvokeError());
                 return 0x1F;
             }
-
-            _logger.LogDebug($"conAll.DiagConAll = {conAll.DiagConAll}");
-            _logger.LogDebug($"conAll.NumPeripherals = {conAll.NumPeripherals}");
-            _logger.LogDebug($"conAll.UpdMapSupported = {conAll.UpdMapSupported}");
-
             if (conAll.DiagConAll == 0)
             {
                 _logger.LogDebug("DIAG_IOCTL_QUERY_CON_ALL returned a mask of 0, using default mask");
                 return 0x1F;
             }
-
-
-
             return conAll.DiagConAll;
         }
 
@@ -147,7 +139,7 @@ namespace EfsTools.Qualcomm
         {
             if (offset < 0) throw new ArgumentOutOfRangeException(nameof(offset), offset, "offset cannot be negative");
             if (count < 0) throw new ArgumentOutOfRangeException(nameof(count), count, "count cannot be negative");
-            if (offset + count >= buffer.Length) throw new ArgumentException("offset + count was outside the bounds of the array");
+            if (offset + count > buffer.Length) throw new ArgumentException("offset + count was outside the bounds of the array");
             if (!IsOpen) throw new InvalidOperationException("Port is not open");
 
             // TODO: Timeout
@@ -168,7 +160,7 @@ namespace EfsTools.Qualcomm
         {
             if (offset < 0) throw new ArgumentOutOfRangeException(nameof(offset), offset, "offset cannot be negative");
             if (count < 0) throw new ArgumentOutOfRangeException(nameof(count), count, "count cannot be negative");
-            if (offset + count >= buffer.Length) throw new ArgumentException("offset + count was outside the bounds of the array");
+            if (offset + count > buffer.Length) throw new ArgumentException("offset + count was outside the bounds of the array");
             if (!IsOpen) throw new InvalidOperationException("Port is not open");
 
             nint nwritten;

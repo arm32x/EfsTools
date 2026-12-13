@@ -175,7 +175,7 @@ namespace EfsTools.Qualcomm
             }
             if (nwritten < 0) throw new Win32Exception(Marshal.GetLastPInvokeError());
 
-            _logger.LogDebug(">> Write: {0} ({1} of {2} bytes)", Convert.ToHexString(buffer.AsSpan<byte>(offset, (int)nwritten)), nwritten, count);
+            _logger.LogDebug(">> Write: {0} ({1} of {2} bytes)", Convert.ToHexString(buffer.AsSpan<byte>(offset, count)), nwritten, count);
 
             return (int)nwritten;
         }

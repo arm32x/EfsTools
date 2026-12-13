@@ -15,26 +15,29 @@ namespace EfsTools.Utils
     // https://github.com/P1sec/QCSuper/blob/master/docs/The%20Diag%20protocol.md
     internal static class DevDiagEncoder
     {
-        private const int UserSpaceDataType = 32;
+        public const int UserSpaceDataType = 32;
+
         private const int MdmDeviceType = -1;
 
         public static byte[] EncodeRequest(byte[] data, bool useMdm)
         {
             using var buffer = new MemoryStream(data.Length + 8);
-            using var writer = new BinaryWriter(buffer, Encoding.UTF8, false);
 
-            writer.Write(UserSpaceDataType);
-            if (useMdm)
+            using (var writer = new BinaryWriter(buffer, Encoding.UTF8, false))
             {
-                writer.Write(MdmDeviceType);
-            }
+                writer.Write(UserSpaceDataType);
+                if (useMdm)
+                {
+                    writer.Write(MdmDeviceType);
+                }
 
-            writer.Write(data);
+                writer.Write(data);
+            }
 
             return buffer.ToArray();
         }
 
-        public static byte[] DecodeResponse(byte[] data, int size, bool useMdm)
+        public static (int DataType, byte[]? Data) DecodeResponse(byte[] data, int size, bool useMdm)
         {
             using var buffer = new MemoryStream();
 
@@ -44,8 +47,10 @@ namespace EfsTools.Utils
             int dataType = reader.ReadInt32();
             if (dataType != UserSpaceDataType)
             {
-                throw new DevDiagEncoderException($"Got data_type {dataType}, expected {UserSpaceDataType} (USER_SPACE_DATA_TYPE)");
+                // We can only parse USER_SPACE_DATA_TYPE messages at the moment
+                return (dataType, null);
             }
+
             if (useMdm)
             {
                 int deviceType = reader.ReadInt32();
@@ -62,7 +67,7 @@ namespace EfsTools.Utils
                 buffer.Write(reader.ReadBytes(bufferSize));
             }
 
-            return buffer.ToArray();
+            return (dataType, buffer.ToArray());
         }
     }
 }

@@ -65,8 +65,24 @@ namespace EfsTools.Qualcomm
 
         public byte[] Read()
         {
-            var read = ReadRaw(_readBuffer);
-            var decodedOuter = DevDiagEncoder.DecodeResponse(_readBuffer, read, _port.IsRemoteDevice);
+            // Loop until we receive a USER_SPACE_DATA_TYPE message
+            byte[] decodedOuter;
+            while (true)
+            {
+                var read = ReadRaw(_readBuffer);
+                var (dataType, data) = DevDiagEncoder.DecodeResponse(_readBuffer, read, _port.IsRemoteDevice);
+
+                if (dataType == DevDiagEncoder.UserSpaceDataType)
+                {
+                    decodedOuter = data;
+                    break;
+                }
+                else
+                {
+                    _logger.LogDebug("Got data type 0x{0:X}, waiting for USER_SPACE_DATA_TYPE", dataType);
+                }
+            }
+
             var decodedInner = HdlcEncoder.Decode(decodedOuter, decodedOuter.Length);
             return decodedInner;
         }

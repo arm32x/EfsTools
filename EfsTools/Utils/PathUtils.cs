@@ -31,9 +31,9 @@ namespace EfsTools.Utils
 
         public static string FixPath(string path)
         {
-            return path.LastOrDefault() == '/' || path.LastOrDefault() == '\\'
+            return path.LastOrDefault() == '/' || path.LastOrDefault() == Path.DirectorySeparatorChar
                 ? path
-                : $"{path}\\";
+                : $"{path}{Path.DirectorySeparatorChar}";
         }
 
         public static FileInfo ParsePath(string path)
